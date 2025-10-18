@@ -5,16 +5,25 @@ from google import genai
 from google.genai import types
 
 def main():
-    #Combine array of arguments
-    args = sys.argv[1:]
+    #Variable declaration
+    args = []
+    verbose = "--verbose" in sys.argv
+    #Check for and remove any -- args
+    for arg in sys.argv[1:]:
+        if not arg.startswith("--"):
+            args.append(arg)
     #Error out if no args present
     if not args:
         print("AI Code Assistant")
-        print('\nUsage: python main.py "your prompt here"')
+        print('\nUsage: python main.py "your prompt here \" [--verbose]')
         print('Example: python main.py "How do I build a calculator app?"')
         sys.exit(1)
     
+    #Combine args for multiple prompts
     prompt = " ".join(args)
+
+    if verbose:
+        print(f"User prompt: {prompt}\n")
     
     #Create array for history
     history = [
@@ -27,16 +36,18 @@ def main():
     #Create AI client
     client = genai.Client(api_key=api_key)
     #Generate content, passint the client and chat history
-    generate_content(client, history)
+    generate_content(client, history, verbose)
 
-def generate_content(client, messages):
+def generate_content(client, messages, verbose):
     response = client.models.generate_content(
         model='gemini-2.0-flash-001', contents=messages
     )
     
-    print("Prompt tokens:", response.usage_metadata.prompt_token_count)
-    print("Response tokens:", response.usage_metadata.candidates_token_count)
-    print("Response")
+    #Print if verbose
+    if verbose:
+        print("Prompt tokens:", response.usage_metadata.prompt_token_count)
+        print("Response tokens:", response.usage_metadata.candidates_token_count)
+    print("Response:")
     print(response.text)
 
 
