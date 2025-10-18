@@ -2,6 +2,7 @@ import os
 import sys
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 def main():
     #Combine array of arguments
@@ -15,13 +16,22 @@ def main():
     
     prompt = " ".join(args)
     
+    #Create array for history
+    history = [
+        types.Content(role="user", parts=[types.Part(text=prompt)])
+    ]
+
     #load API keys from env
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     #Create AI client
     client = genai.Client(api_key=api_key)
+    #Generate content, passint the client and chat history
+    generate_content(client, history)
+
+def generate_content(client, messages):
     response = client.models.generate_content(
-        model='gemini-2.0-flash-001', contents=prompt
+        model='gemini-2.0-flash-001', contents=messages
     )
     
     print("Prompt tokens:", response.usage_metadata.prompt_token_count)
