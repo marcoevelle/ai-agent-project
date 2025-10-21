@@ -5,7 +5,7 @@ from google import genai
 from google.genai import types
 
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 def main():
     #Variable declaration
@@ -58,9 +58,18 @@ def generate_content(client, messages, verbose):
     
     if not response.function_calls:
         return response.text
-    
+    function_responses = []
     for function_call_part in response.function_calls:
-        print(f"Calling function: {function_call_part.name}({function_call_part.args})")
+        function_call_result = call_function(function_call_part, verbose)
+        if not function_call_result.parts[0].function_response.response or not function_call_result.parts:
+            raise Exception("empty function call result.")
+        if verbose:
+            print(f"-> {function_call_result.parts[0].function_response.response}")
+        function_responses.append(function_call_result.parts[0])
+
+    if not function_responses:
+        raise Exception("No function responses generated, exiting.")
+            
 
 
 if __name__ == "__main__":
