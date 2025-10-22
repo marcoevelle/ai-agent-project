@@ -1,3 +1,0 @@
-MAX_CHARS = 10000
-TIMEOUT = 30
-WORKING_DIRECTORY = "./calculator"
